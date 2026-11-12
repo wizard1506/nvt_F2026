@@ -16,6 +16,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _userController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _passwordFocus = FocusNode();
   bool _obscurePassword = true;
   bool _loading = false;
 
@@ -23,6 +24,7 @@ class _LoginScreenState extends State<LoginScreen> {
   void dispose() {
     _userController.dispose();
     _passwordController.dispose();
+    _passwordFocus.dispose();
     super.dispose();
   }
 
@@ -113,6 +115,14 @@ class _LoginScreenState extends State<LoginScreen> {
                             const SizedBox(height: 40),
                             TextFormField(
                               controller: _userController,
+                              textInputAction: TextInputAction.next,
+                              onFieldSubmitted: (_) {
+                                if (_passwordController.text.isEmpty) {
+                                  _passwordFocus.requestFocus();
+                                } else {
+                                  _handleLogin();
+                                }
+                              },
                               decoration: const InputDecoration(
                                 labelText: 'Usuario',
                                 hintText: 'Ingresa tu usuario',
@@ -131,7 +141,10 @@ class _LoginScreenState extends State<LoginScreen> {
                             const SizedBox(height: 20),
                             TextFormField(
                               controller: _passwordController,
+                              focusNode: _passwordFocus,
                               obscureText: _obscurePassword,
+                              textInputAction: TextInputAction.done,
+                              onFieldSubmitted: (_) => _handleLogin(),
                               decoration: InputDecoration(
                                 labelText: 'Contraseña',
                                 hintText: 'Ingresa tu contraseña',

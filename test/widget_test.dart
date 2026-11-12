@@ -14,6 +14,18 @@ void main() {
     expect(find.text('Iniciar Sesión'), findsOneWidget);
   });
 
+  testWidgets('Enter en contraseña intenta iniciar sesión', (
+    WidgetTester tester,
+  ) async {
+    await tester.pumpWidget(const NovitierraApp());
+
+    await tester.enterText(find.byType(TextFormField).at(1), 'x');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pump();
+
+    expect(find.text('Ingresa un usuario'), findsOneWidget);
+  });
+
   testWidgets('Administración solo es visible para el rol 1', (
     WidgetTester tester,
   ) async {
