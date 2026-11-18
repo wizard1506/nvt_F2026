@@ -44,11 +44,22 @@ class FormGeneratorService {
   static const double _form4NativeToPt = _pageWidthPt / _form4Width;
   static const double _form4FontSize = 12;
   static const double _form4CheckSize = 40.0;
-  static const double _mapaBoxLeft = 98;
-  static const double _mapaBoxTop = 642;
-  static const double _mapaBoxWidth = 1521;
-  static const double _mapaBoxHeight = 1822;
-  static const double _mapaImageMax = 1200;
+  static const double _mapaWidth = 2480;
+  static const double _mapaHeight = 3780;
+  static const double _mapaPageHeight = _pageWidthPt * _mapaHeight / _mapaWidth;
+  static const double _mapaDownscaleWidth = 2480;
+  static const double _mapaDownscaleHeight = 3780;
+  static const double _mapaNativeToPt = _pageWidthPt / _mapaWidth;
+  static const double _mapaBoxLeft = 240;
+  static const double _mapaBoxTop = 1444;
+  static const double _mapaBoxWidth = 2142;
+  static const double _mapaBoxHeight = 2017;
+  static const double _mapaQrLeft = 2092;
+  static const double _mapaQrTop = 3198;
+  static const double _mapaQrWidth = 273;
+  static const double _mapaQrHeight = 249;
+  static const double _mapaRingSize = 55;
+  static const double _mapaDptoRingSize = 65;
 
   static const String _sampleAsset = 'assets/images/datos/cliente.txt';
   static const String _form1Asset = 'assets/images/f1.png';
@@ -129,11 +140,17 @@ class FormGeneratorService {
       ),
       if (mapaImagen != null)
         (
-          PdfPageFormat(_pageWidthPt, _pageHeightPt),
-          _buildPage(await _downscalePng(_mapaAsset), [
-            _mapaBoxOverlay(await _downscaleToMax(mapaImagen, _mapaImageMax)),
-            ..._mapaFields(data),
-          ], font),
+          PdfPageFormat(_pageWidthPt, _mapaPageHeight),
+          _buildPage(
+            await _downscalePng(
+              _mapaAsset,
+              width: _mapaDownscaleWidth,
+              height: _mapaDownscaleHeight,
+            ),
+            [_mapaBoxOverlay(mapaImagen), ..._mapaFields(data)],
+            font,
+            nativeFactor: _mapaNativeToPt,
+          ),
         ),
       if (data['generar_reserva'] == 'SI')
         (
@@ -427,116 +444,84 @@ class FormGeneratorService {
     final nacimiento = _fechaNacimientoPartes(d['fecha_nacimiento']);
 
     return <_Overlay>[
-      _form4Text(588, 432, d['paterno'] ?? '', width: 1124),
-      _form4Text(1717, 428, d['materno'] ?? '', width: 1124),
-      _form4Text(586, 576, d['nombres'] ?? '', width: 1124),
-      _form4Text(1596, 573, d['casada'] ?? '', width: 1124),
-      _form4Text(2166, 573, d['prefijo'] ?? '', width: 375),
-      _form4Text(700, 819, nacimiento[0], width: 375),
-      _form4Text(928, 819, nacimiento[1], width: 375),
-      _form4Text(1161, 819, nacimiento[2], width: 375),
-      _form4Text(1889, 890, d['documento'] ?? '', width: 1062),
-      _form4Text(2262, 887, d['extension'] ?? '', width: 312),
-      _form4Text(1030, 1051, d['profesion'] ?? '', width: 1124),
-      _form4Text(418, 1279, d['costo_vivienda'] ?? '', width: 437),
-      _form4Text(1191, 1278, d['propietario'] ?? '', width: 1124),
-      _form4Text(2068, 1279, d['telf_propietario'] ?? '', width: 687),
-      _form4Text(513, 1508, d['ciudad'] ?? '', width: 1124),
-      _form4Text(1641, 1506, d['barrio'] ?? '', width: 1124),
-      _form4Text(729, 1641, d['avenida'] ?? '', width: 1124),
-      _form4Text(1680, 1639, d['calle'] ?? '', width: 1124),
-      _form4Text(2186, 1643, d['numero'] ?? '', width: 375),
-      _form4Text(378, 1821, d['telf_fijo'] ?? '', width: 375),
-      _form4Text(876, 1824, d['telf_movil'] ?? '', width: 750),
-      _form4Text(1678, 1823, d['correo'] ?? '', width: 1500),
-      _form4Text(565, 1956, d['referencia1'] ?? '', width: 1124),
-      _form4Text(1470, 1963, d['relacion1'] ?? '', width: 1124),
-      _form4Text(2108, 1959, d['telf_ref1'] ?? '', width: 687),
-      _form4Text(568, 2084, d['referencia2'] ?? '', width: 1124),
-      _form4Text(1471, 2089, d['relacion2'] ?? '', width: 1124),
-      _form4Text(2115, 2089, d['telf_ref2'] ?? '', width: 687),
-      _form4Text(600, 2271, d['empresa'] ?? '', width: 1124),
-      _form4Text(1713, 2271, d['direccion'] ?? '', width: 1437),
-      _form4Text(601, 2409, d['rubro'] ?? '', width: 1124),
-      _form4Text(1630, 2406, d['ingresos'] ?? '', width: 750),
-      _form4Text(391, 2546, d['fijo_oficina'] ?? '', width: 375),
-      _form4Text(866, 2546, d['movil_oficina'] ?? '', width: 750),
-      _form4Text(1300, 2720, d['cargo_publico_detalle'] ?? '', width: 1124),
+      _form4Text(689, 598, d['paterno'] ?? '', width: 1070),
+      _form4Text(1791, 600, d['materno'] ?? '', width: 1070),
+      _form4Text(686, 755, d['nombres'] ?? '', width: 965),
+      _form4Text(1687, 748, d['casada'] ?? '', width: 530),
+      _form4Text(2251, 749, d['prefijo'] ?? '', width: 375),
+      _form4Text(804, 1045, nacimiento[0], width: 185),
+      _form4Text(1022, 1043, nacimiento[1], width: 185),
+      _form4Text(1246, 1045, nacimiento[2], width: 185),
+      _form4Text(1962, 1113, d['documento'] ?? '', width: 325),
+      _form4Text(2321, 1113, d['extension'] ?? '', width: 285),
+      _form4Text(839, 1278, d['profesion'] ?? '', width: 1124),
+      _form4Text(456, 1551, d['telf_fijo'] ?? '', width: 375),
+      _form4Text(946, 1550, d['telf_movil'] ?? '', width: 460),
+      _form4Text(1762, 1548, d['correo'] ?? '', width: 785),
+      _form4Text(696, 1683, d['referencia1'] ?? '', width: 865),
+      _form4Text(1592, 1683, d['relacion1'] ?? '', width: 570),
+      _form4Text(2192, 1686, d['telf_ref1'] ?? '', width: 545),
+      _form4Text(694, 1821, d['referencia2'] ?? '', width: 870),
+      _form4Text(1596, 1823, d['relacion2'] ?? '', width: 565),
+      _form4Text(2194, 1818, d['telf_ref2'] ?? '', width: 540),
+      _form4Text(686, 2106, d['empresa'] ?? '', width: 1124),
+      _form4Text(1861, 2103, d['direccion'] ?? '', width: 1145),
+      _form4Text(687, 2236, d['rubro'] ?? '', width: 1070),
+      _form4Text(1787, 2233, d['ingresos'] ?? '', width: 750),
+      _form4Text(461, 2375, d['fijo_oficina'] ?? '', width: 375),
+      _form4Text(959, 2375, d['movil_oficina'] ?? '', width: 465),
+      _form4Text(1017, 2526, d['cargo_publico_detalle'] ?? '', width: 1124),
       _form4Text(
-        1300,
-        2850,
+        1014,
+        2668,
         d['familiar_cargo_publico_detalle'] ?? '',
         width: 1124,
       ),
-      _form4Text(1300, 3010, d['tercero_nombre'] ?? '', width: 1124),
-      _form4Text(720, 3100, d['obs1'] ?? '', width: 1437, center: false),
-      _form4Text(720, 3150, d['obs2'] ?? '', width: 1437, center: false),
+      _form4Text(1012, 2818, d['tercero_nombre'] ?? '', width: 1124),
       _form4Text(
-        510,
-        3578,
+        590,
+        3483,
         nombreCompleto,
-        width: 1124,
+        width: 1080,
         center: false,
-        fontSize: _form4FontSize - 1,
+        fontSize: 10,
       ),
       _form4Text(
-        1951,
-        3588,
+        1702,
+        3481,
         _join([d['user_nombres'], d['user_apellidos']]),
-        width: 937,
+        width: 780,
+        center: false,
       ),
       ..._form4Options(d, check),
     ];
   }
 
   static const Map<int, List<double>> _form4MarkPos = {
-    1: [1121, 306, 15],
-    2: [1331, 303, 15],
-    3: [1635, 303, 15],
-    9: [632, 709, 55],
-    10: [1015, 711, 55],
-    11: [466, 768, 55],
-    12: [919, 765, 0],
-    16: [448, 889, 55],
-    17: [680, 888, 55],
-    18: [919, 891, 55],
-    19: [1209, 889, 55],
-    22: [320, 951, 55],
-    23: [576, 952, 55],
-    24: [560, 1007, 55],
-    25: [782, 1005, 55],
-    26: [1084, 1003, 55],
-    27: [1433, 1002, 55],
-    28: [1811, 1002, 55],
-    29: [2108, 1004, 55],
-    31: [529, 1176, 55],
-    32: [679, 1172, 55],
-    33: [827, 1174, 55],
-    34: [1003, 1175, 55],
-    35: [1194, 1175, 55],
-    36: [1529, 1177, 55],
-    37: [1698, 1174, 55],
-    38: [1882, 1172, 55],
-    39: [2120, 1171, 55],
-    40: [658, 1220, 55],
-    44: [271, 1407, 55],
-    45: [792, 1388, 0],
-    46: [1315, 1400, 65],
-    47: [1394, 1404, 65],
-    48: [1476, 1404, 65],
-    49: [1560, 1404, 65],
-    50: [1642, 1405, 65],
-    51: [1728, 1404, 65],
-    52: [1810, 1403, 65],
-    53: [1893, 1405, 65],
-    54: [1972, 1401, 65],
-    77: [220, 2728, 70],
-    78: [325, 2729, 70],
-    80: [220, 2858, 70],
-    83: [220, 3016, 70],
-    81: [327, 2858, 70],
-    84: [328, 3016, 70],
-    90: [548, 1220, 65],
+    1: [1194, 426, 15],
+    2: [1406, 431, 15],
+    3: [1709, 430, 15],
+    9: [722, 933, 55],
+    10: [1086, 933, 55],
+    11: [561, 993, 55],
+    16: [537, 1110, 55],
+    17: [776, 1108, 55],
+    18: [1004, 1111, 55],
+    19: [1297, 1113, 55],
+    22: [419, 1175, 55],
+    23: [671, 1170, 55],
+    24: [654, 1226, 55],
+    25: [876, 1225, 55],
+    26: [1167, 1225, 55],
+    27: [1507, 1226, 55],
+    28: [1886, 1228, 55],
+    29: [2181, 1227, 55],
+    77: [299, 2535, 70],
+    78: [407, 2533, 70],
+    80: [296, 2678, 70],
+    81: [397, 2678, 70],
+    83: [301, 2825, 70],
+    84: [401, 2830, 70],
   };
 
   List<_Overlay> _form4Options(Map<String, String> d, Uint8List check) {
@@ -574,30 +559,6 @@ class FormGeneratorService {
     mark('nivel_estudio', 'Licenciatura', 28);
     mark('nivel_estudio', 'Ninguno', 29);
 
-    mark('tipo_vivienda', 'Dpto', 31);
-    mark('tipo_vivienda', 'Casa', 32);
-    mark('tipo_vivienda', 'Cuarto', 33);
-    mark('tipo_vivienda', 'Terreno', 34);
-    mark('tipo_vivienda', 'Otro', 35);
-
-    mark('tenencia', 'Propia', 36);
-    mark('tenencia', 'Alquiler', 37);
-    mark('tenencia', 'Anticretico', 38);
-    mark('tenencia', 'Otro', 39);
-
-    mark('moneda_vivienda', 'Bs', 90);
-    mark('moneda_vivienda', 'USD', 40);
-
-    mark('dpto', 'Santa Cruz', 46);
-    mark('dpto', 'La Paz', 47);
-    mark('dpto', 'Cochabamba', 48);
-    mark('dpto', 'Beni', 49);
-    mark('dpto', 'Pando', 50);
-    mark('dpto', 'Oruro', 51);
-    mark('dpto', 'Potosi', 52);
-    mark('dpto', 'Tarija', 53);
-    mark('dpto', 'Chuquisaca', 54);
-
     mark('cargo_publico', 'SI', 77);
     mark('cargo_publico', 'NO', 78);
     mark('familiar_cargo_publico', 'SI', 80);
@@ -610,21 +571,14 @@ class FormGeneratorService {
     if (nacionalidadUp == 'BOLIVIANO' || nacionalidadUp == 'BOLIVIANA') {
       ring(11);
     } else if (nacionalidad.isNotEmpty) {
-      out.add(_form4Text(919, 765, nacionalidad, width: 1124));
-    }
-
-    final pais = (d['pais'] ?? '').trim();
-    if (pais.toUpperCase() == 'BOLIVIA') {
-      ring(44);
-    } else if (pais.isNotEmpty) {
-      out.add(_form4Text(792, 1388, pais, width: 1124));
+      out.add(_form4Text(1037, 983, nacionalidad, width: 880));
     }
 
     final monedaIngresos = (d['moneda_ingresos'] ?? '').trim();
     if (monedaIngresos == 'Bs') {
-      out.add(_check(2124.5, 2403.5, check, size: _form4CheckSize));
+      out.add(_check(2202, 2235, check, size: _form4CheckSize));
     } else if (monedaIngresos == 'USD') {
-      out.add(_check(2289.5, 2407.5, check, size: _form4CheckSize));
+      out.add(_check(2351, 2235, check, size: _form4CheckSize));
     }
 
     return out;
@@ -666,36 +620,36 @@ class FormGeneratorService {
     final mes = _monthName(d['mes']);
     final anio = _dateValue(d['anio']);
     return [
-      _text(848.6, 644.6, nombreCompleto, native: true),
-      _text(867.6, 716.6, documento, width: 500, center: true, native: true),
-      _text(1435.6, 716.6, extension, width: 450, center: true, native: true),
+      _text(930.6, 460.6, nombreCompleto, native: true),
+      _text(890.6, 542.6, documento, width: 500, center: true, native: true),
+      _text(1465.6, 542.6, extension, width: 450, center: true, native: true),
       _text(
         363.6,
-        893.6,
+        752.6,
         d['proyecto'] ?? '',
         width: 500,
         center: true,
         native: true,
       ),
       _text(
-        748.6,
-        893.6,
+        675.6,
+        752.6,
         d['uv'] ?? '',
         width: 550,
         center: true,
         native: true,
       ),
       _text(
-        1048.6,
-        893.6,
+        980.6,
+        752.6,
         d['mz'] ?? '',
         width: 550,
         center: true,
         native: true,
       ),
       _text(
-        1352.6,
-        893.6,
+        1300.6,
+        752.6,
         d['lt'] ?? '',
         width: 550,
         center: true,
@@ -703,28 +657,28 @@ class FormGeneratorService {
       ),
       _text(
         1608.6,
-        893.6,
+        752.6,
         d['cat'] ?? '',
         width: 550,
         center: true,
         native: true,
       ),
       _text(
-        1893.6,
-        893.6,
+        1910.6,
+        752.6,
         d['mt2'] ?? '',
         width: 420,
         center: true,
         native: true,
       ),
-      _text(230.6, 1944.6, nombreCompleto, native: true),
-      _text(1592.6, 2011.6, dpto, native: true),
-      _text(860.6, 2014.6, documento, native: true),
-      _text(1680.6, 2130.6, mes, native: true),
-      _text(328.6, 2130.6, dpto, native: true),
-      _text(1070.6, 2130.6, dia, native: true),
-      _text(450.6, 2189.6, anio, native: true),
-      _text(1098.6, 2828.6, _join([documento, extension]), native: true),
+      _text(355.6, 2033.6, nombreCompleto, native: true),
+      _text(1000.6, 2108.6, documento, native: true),
+      _text(1600.6, 2108.6, dpto, native: true),
+      _text(328.6, 2250.6, dpto, native: true),
+      _text(1060.6, 2250.6, dia, native: true),
+      _text(1660.6, 2250.6, mes, native: true),
+      _text(450.6, 2320.6, anio, native: true),
+      _text(1060.6, 2940.6, _join([documento, extension]), native: true),
     ];
   }
 
@@ -966,64 +920,193 @@ class FormGeneratorService {
   }
 
   List<_Overlay> _mapaFields(Map<String, String> d) {
-    final direccion = _join([
-      _labeled('Avenida', d['avenida']),
-      _labeled('Calle', d['calle']),
-      _labeled('Barrio', d['barrio']),
-      _labeled('Nro Casa', d['numero']),
-    ]);
-    final referencias = [
-      _referencia(d['relacion1'], d['referencia1'], d['telf_ref1']),
-      _referencia(d['relacion2'], d['referencia2'], d['telf_ref2']),
-    ].where((e) => e.isNotEmpty).join(' ; ');
     return [
-      _text(381.1, 319.1, d['uv'] ?? '', native: true),
-      _text(790.1, 319.1, d['mz'] ?? '', native: true),
-      _text(1184.1, 319.1, d['lt'] ?? '', native: true),
-      _text(1501.1, 319.1, d['cat'] ?? '', native: true),
-      _text(506.1, 398.1, _fullName(d), native: true),
+      _text(296, 510, _fullName(d), native: true, width: 1500),
       _text(
-        505.1,
-        444.1,
+        2112,
+        516,
         _join([d['documento'], d['extension']]),
         native: true,
+        width: 700,
+        center: true,
       ),
-      _text(1105.1, 444.1, (d['telf_movil'] ?? '').trim(), native: true),
-      _text(506.1, 497.1, direccion, native: true),
-      _text(506.1, 547.1, referencias, native: true),
-      _text(507.1, 601.1, (d['zona'] ?? '').trim(), native: true),
-      _text(134.1, 2494.1, d['obs1'] ?? '', native: true),
-      _text(134.1, 2532.1, d['obs2'] ?? '', native: true),
+      _text(
+        494,
+        818,
+        d['costo_vivienda'] ?? '',
+        native: true,
+        width: 700,
+        center: true,
+      ),
+      _text(
+        1362,
+        818,
+        d['propietario'] ?? '',
+        native: true,
+        width: 800,
+        center: true,
+      ),
+      _text(
+        2157,
+        818,
+        d['telf_propietario'] ?? '',
+        native: true,
+        width: 600,
+        center: true,
+      ),
+      _text(
+        597,
+        1108,
+        d['ciudad'] ?? '',
+        native: true,
+        width: 1000,
+        center: true,
+      ),
+      _text(
+        1647,
+        1108,
+        d['barrio'] ?? '',
+        native: true,
+        width: 1000,
+        center: true,
+      ),
+      _text(
+        596,
+        1238,
+        d['avenida'] ?? '',
+        native: true,
+        width: 1000,
+        center: true,
+      ),
+      _text(
+        1647,
+        1238,
+        d['calle'] ?? '',
+        native: true,
+        width: 1000,
+        center: true,
+      ),
+      _text(
+        2222,
+        1238,
+        d['numero'] ?? '',
+        native: true,
+        width: 480,
+        center: true,
+      ),
+      _text(
+        837,
+        3549,
+        d['obs1'] ?? '',
+        native: true,
+        width: 1400,
+        center: false,
+      ),
+      _text(
+        837,
+        3600,
+        d['obs2'] ?? '',
+        native: true,
+        width: 1400,
+        center: false,
+      ),
+      ..._mapaOptions(d),
       if ((d['ubicacion'] ?? '').trim().isNotEmpty)
         _Overlay.qr(
-          1414.0,
-          2290.0,
-          191.0,
-          161.0,
+          _mapaQrLeft,
+          _mapaQrTop,
+          _mapaQrWidth,
+          _mapaQrHeight,
           (d['ubicacion'] ?? '').trim(),
           text: '',
         ),
     ];
   }
 
-  String _labeled(String label, String? value) {
-    final trimmed = (value ?? '').trim();
-    return trimmed.isEmpty ? '' : '$label: $trimmed';
+  static const Map<int, List<double>> _mapaMarkPos = {
+    1: [612, 708],
+    2: [766, 710],
+    3: [922, 706],
+    4: [1101, 708],
+    5: [1301, 706],
+    6: [1634, 705],
+    7: [1809, 706],
+    8: [1999, 708],
+    9: [2242, 708],
+    10: [346, 1001],
+    11: [581, 751],
+    12: [681, 751],
+    13: [1369, 1003],
+    14: [1446, 1003],
+    15: [1524, 1000],
+    16: [1606, 1000],
+    17: [1684, 1001],
+    18: [1771, 1001],
+    19: [1852, 1000],
+    20: [1934, 1000],
+    21: [2009, 1001],
+  };
+
+  List<_Overlay> _mapaOptions(Map<String, String> d) {
+    final out = <_Overlay>[];
+
+    void ring(int no, [double size = _mapaRingSize]) {
+      final pos = _mapaMarkPos[no];
+      if (pos == null) return;
+      out.add(_mapaRing(pos[0], pos[1], size));
+    }
+
+    void mark(String field, String value, int no) {
+      if ((d[field] ?? '').trim() == value) ring(no);
+    }
+
+    mark('tipo_vivienda', 'Dpto', 1);
+    mark('tipo_vivienda', 'Casa', 2);
+    mark('tipo_vivienda', 'Cuarto', 3);
+    mark('tipo_vivienda', 'Terreno', 4);
+    mark('tipo_vivienda', 'Otro', 5);
+
+    mark('tenencia', 'Propia', 6);
+    mark('tenencia', 'Alquiler', 7);
+    mark('tenencia', 'Anticretico', 8);
+    mark('tenencia', 'Otro', 9);
+
+    mark('moneda_vivienda', 'Bs', 11);
+    mark('moneda_vivienda', 'USD', 12);
+
+    final pais = (d['pais'] ?? '').trim();
+    if (pais.toUpperCase() == 'BOLIVIA') {
+      ring(10);
+    } else if (pais.isNotEmpty) {
+      out.add(_text(856, 993, pais, native: true, width: 800, center: true));
+    }
+
+    switch ((d['dpto'] ?? '').trim()) {
+      case 'Santa Cruz':
+        ring(13, _mapaDptoRingSize);
+      case 'La Paz':
+        ring(14, _mapaDptoRingSize);
+      case 'Cochabamba':
+        ring(15, _mapaDptoRingSize);
+      case 'Beni':
+        ring(16, _mapaDptoRingSize);
+      case 'Pando':
+        ring(17, _mapaDptoRingSize);
+      case 'Oruro':
+        ring(18, _mapaDptoRingSize);
+      case 'Potosi':
+        ring(19, _mapaDptoRingSize);
+      case 'Tarija':
+        ring(20, _mapaDptoRingSize);
+      case 'Chuquisaca':
+        ring(21, _mapaDptoRingSize);
+    }
+
+    return out;
   }
 
-  String _referencia(String? relacion, String? nombre, String? telf) {
-    final rel = (relacion ?? '').trim();
-    final name = (nombre ?? '').trim();
-    final phone = (telf ?? '').trim();
-    if (rel.isEmpty && name.isEmpty && phone.isEmpty) return '';
-    final head = [
-      if (rel.isNotEmpty && name.isNotEmpty) '$rel: $name',
-      if (rel.isEmpty && name.isNotEmpty) name,
-    ].join();
-    return _join([
-      if (head.isNotEmpty) head,
-      if (phone.isNotEmpty) 'telf: $phone',
-    ]);
+  _Overlay _mapaRing(double x, double y, double size) {
+    return _Overlay.ring(x, y, size);
   }
 
   _Overlay _mapaBoxOverlay(Uint8List bytes) {
@@ -1035,35 +1118,6 @@ class FormGeneratorService {
       bytes,
       text: '',
     );
-  }
-
-  Future<Uint8List> _downscaleToMax(Uint8List bytes, double maxDim) async {
-    final codec = await ui.instantiateImageCodec(bytes);
-    final frame = await codec.getNextFrame();
-    final src = frame.image;
-    final w = src.width.toDouble();
-    final h = src.height.toDouble();
-    if (w <= maxDim && h <= maxDim) {
-      src.dispose();
-      return bytes;
-    }
-    final scale = maxDim / (w > h ? w : h);
-    final tw = (w * scale).round();
-    final th = (h * scale).round();
-    final recorder = ui.PictureRecorder();
-    final canvas = ui.Canvas(recorder);
-    canvas.drawImageRect(
-      src,
-      ui.Rect.fromLTWH(0, 0, w, h),
-      ui.Rect.fromLTWH(0, 0, tw.toDouble(), th.toDouble()),
-      ui.Paint()..filterQuality = ui.FilterQuality.high,
-    );
-    final picture = recorder.endRecording();
-    final img = await picture.toImage(tw, th);
-    final result = await img.toByteData(format: ui.ImageByteFormat.png);
-    src.dispose();
-    img.dispose();
-    return result!.buffer.asUint8List();
   }
 
   _Overlay _text(
