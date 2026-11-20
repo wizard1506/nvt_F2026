@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../services/sesion.dart';
 import '../theme/app_colors.dart';
+import 'administracion_grupos_screen.dart';
 import 'administracion_password_screen.dart';
+import 'administracion_roles_screen.dart';
+import 'administracion_urbanizacion_screen.dart';
 
 class AdministracionScreen extends StatefulWidget {
   const AdministracionScreen({super.key});
@@ -71,6 +74,33 @@ class _AdministracionScreenState extends State<AdministracionScreen> {
                     ),
                     const SizedBox(height: 32),
                     _buildPasswordCard(context),
+                    const SizedBox(height: 16),
+                    _buildCard(
+                      context,
+                      title: 'Roles de usuario',
+                      subtitle: 'Modifica el rol asignado a cada usuario',
+                      icon: Icons.manage_accounts_outlined,
+                      color: AppColors.darkGreen,
+                      screen: const AdministracionRolesScreen(),
+                    ),
+                    const SizedBox(height: 16),
+                    _buildCard(
+                      context,
+                      title: 'Urbanizaciones',
+                      subtitle: 'Administra el catálogo de urbanizaciones',
+                      icon: Icons.location_city_outlined,
+                      color: AppColors.logoBlue,
+                      screen: const AdministracionUrbanizacionScreen(),
+                    ),
+                    const SizedBox(height: 16),
+                    _buildCard(
+                      context,
+                      title: 'Grupos',
+                      subtitle: 'Administra el catálogo de grupos',
+                      icon: Icons.groups_outlined,
+                      color: AppColors.primaryBlue,
+                      screen: const AdministracionGruposScreen(),
+                    ),
                   ],
                 ),
               ),
@@ -82,17 +112,32 @@ class _AdministracionScreenState extends State<AdministracionScreen> {
   }
 
   Widget _buildPasswordCard(BuildContext context) {
+    return _buildCard(
+      context,
+      title: 'Password',
+      subtitle: 'Actualiza la contraseña de un usuario',
+      icon: Icons.lock_reset,
+      color: AppColors.darkBlue,
+      screen: const AdministracionPasswordScreen(),
+    );
+  }
+
+  Widget _buildCard(
+    BuildContext context, {
+    required String title,
+    required String subtitle,
+    required IconData icon,
+    required Color color,
+    required Widget screen,
+  }) {
     return Card(
       elevation: 3,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => const AdministracionPasswordScreen(),
-            ),
-          );
+          Navigator.of(context)
+              .push(MaterialPageRoute(builder: (context) => screen));
         },
         child: Padding(
           padding: const EdgeInsets.all(20),
@@ -102,32 +147,28 @@ class _AdministracionScreenState extends State<AdministracionScreen> {
                 width: 64,
                 height: 64,
                 decoration: BoxDecoration(
-                  color: AppColors.darkBlue.withValues(alpha: 0.1),
+                  color: color.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
-                  Icons.lock_reset,
-                  color: AppColors.darkBlue,
-                  size: 32,
-                ),
+                child: Icon(icon, color: color, size: 32),
               ),
               const SizedBox(width: 16),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Password',
-                      style: TextStyle(
+                      title,
+                      style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w600,
                         color: AppColors.darkBlue,
                       ),
                     ),
-                    SizedBox(height: 4),
+                    const SizedBox(height: 4),
                     Text(
-                      'Actualiza la contraseña de un usuario',
-                      style: TextStyle(fontSize: 13, color: Colors.grey),
+                      subtitle,
+                      style: const TextStyle(fontSize: 13, color: Colors.grey),
                     ),
                   ],
                 ),

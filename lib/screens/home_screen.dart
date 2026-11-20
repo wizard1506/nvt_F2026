@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import '../services/sesion.dart';
 import '../theme/app_colors.dart';
 import 'administracion_screen.dart';
+import 'agenda_legal_screen.dart';
 import 'agenda_screen.dart';
 import 'citas_screen.dart';
 import 'cosolicitantes_screen.dart';
 import 'formularios_screen.dart';
+import 'legal_screen.dart';
 import 'login_screen.dart';
 import 'prospectos_ver_screen.dart';
 import 'reportes_screen.dart';
@@ -18,7 +20,9 @@ class HomeScreen extends StatelessWidget {
   bool _puedeVerProspectos(int? rol) => rol == 1 || rol == 4;
   bool _puedeVerCosolicitantes(int? rol) => rol != null;
   bool _puedeVerCitas(int? rol) => rol == 1 || rol == 5 || rol == 6;
+  bool _puedeVerLegal(int? rol) => rol == 1 || rol == 7;
   bool _puedeVerAgenda(int? rol) => rol == 1 || rol == 5 || rol == 6;
+  bool _puedeVerAgendaLegal(int? rol) => rol == 1 || rol == 7;
   bool _puedeVerReportes(int? rol) => rol == 1;
   bool _puedeVerAdministracion(int? rol) => rol == 1;
 
@@ -29,7 +33,9 @@ class HomeScreen extends StatelessWidget {
     final mostrarProspectos = _puedeVerProspectos(rol);
     final mostrarCosolicitantes = _puedeVerCosolicitantes(rol);
     final mostrarCitas = _puedeVerCitas(rol);
+    final mostrarLegal = _puedeVerLegal(rol);
     final mostrarAgenda = _puedeVerAgenda(rol);
+    final mostrarAgendaLegal = _puedeVerAgendaLegal(rol);
     final mostrarReportes = _puedeVerReportes(rol);
     final mostrarAdministracion = _puedeVerAdministracion(rol);
 
@@ -104,6 +110,22 @@ class HomeScreen extends StatelessWidget {
         ),
       );
     }
+    if (mostrarLegal) {
+      tarjetas.add(
+        _buildMenuCard(
+          context,
+          title: 'LEGAL',
+          subtitle: 'Gestiona los registros legales',
+          icon: Icons.gavel_outlined,
+          color: AppColors.logoBlue,
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (context) => const LegalScreen()),
+            );
+          },
+        ),
+      );
+    }
     if (mostrarAgenda) {
       tarjetas.add(
         _buildMenuCard(
@@ -115,6 +137,24 @@ class HomeScreen extends StatelessWidget {
           onTap: () {
             Navigator.of(context).push(
               MaterialPageRoute(builder: (context) => const AgendaScreen()),
+            );
+          },
+        ),
+      );
+    }
+    if (mostrarAgendaLegal) {
+      tarjetas.add(
+        _buildMenuCard(
+          context,
+          title: 'Agenda Legal',
+          subtitle: 'Calendario de registros legales',
+          icon: Icons.event_note_outlined,
+          color: AppColors.logoBlue,
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => const AgendaLegalScreen(),
+              ),
             );
           },
         ),

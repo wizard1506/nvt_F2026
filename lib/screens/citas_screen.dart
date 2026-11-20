@@ -19,6 +19,7 @@ class CitasScreen extends StatefulWidget {
 
 class _CitasScreenState extends State<CitasScreen> {
   final _searchController = TextEditingController();
+  final _tablaScrollController = ScrollController();
   Timer? _debounce;
   List<CitaResumen> _items = [];
   int _total = 0;
@@ -52,6 +53,7 @@ class _CitasScreenState extends State<CitasScreen> {
   void dispose() {
     _debounce?.cancel();
     _searchController.dispose();
+    _tablaScrollController.dispose();
     super.dispose();
   }
 
@@ -250,44 +252,49 @@ class _CitasScreenState extends State<CitasScreen> {
       await ClienteService.instance.actualizarEstadoCita(cita.id, nuevoEstado);
       if (!mounted) return;
       Navigator.of(context, rootNavigator: true).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Estado actualizado a $nuevoEstado'),
-          action: SnackBarAction(
-            label: 'Deshacer',
-            onPressed: () async {
-              if (!mounted) return;
-              showDialog(
-                context: context,
-                barrierDismissible: false,
-                builder: (_) => const Center(
-                  child: CircularProgressIndicator(
-                    color: AppColors.primaryBlue,
-                  ),
-                ),
-              );
-              try {
-                await ClienteService.instance.actualizarEstadoCita(
-                  cita.id,
-                  estadoActual.isEmpty ? 'PENDIENTE' : estadoActual,
-                );
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text('Estado actualizado a $nuevoEstado'),
+            duration: const Duration(seconds: 3),
+            persist: false,
+            action: SnackBarAction(
+              label: 'Deshacer',
+              onPressed: () async {
                 if (!mounted) return;
-                Navigator.of(context, rootNavigator: true).pop();
-                _cargar();
-              } catch (error) {
-                if (!mounted) return;
-                Navigator.of(context, rootNavigator: true).pop();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('No se pudo deshacer el cambio: $error'),
-                    backgroundColor: Colors.red.shade700,
+                showDialog(
+                  context: context,
+                  barrierDismissible: false,
+                  builder: (_) => const Center(
+                    child: CircularProgressIndicator(
+                      color: AppColors.primaryBlue,
+                    ),
                   ),
                 );
-              }
-            },
+                try {
+                  await ClienteService.instance.actualizarEstadoCita(
+                    cita.id,
+                    estadoActual.isEmpty ? 'PENDIENTE' : estadoActual,
+                  );
+                  if (!mounted) return;
+                  Navigator.of(context, rootNavigator: true).pop();
+                  _cargar();
+                } catch (error) {
+                  if (!mounted) return;
+                  Navigator.of(context, rootNavigator: true).pop();
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('No se pudo deshacer el cambio: $error'),
+                      backgroundColor: Colors.red.shade700,
+                      duration: const Duration(seconds: 3),
+                    ),
+                  );
+                }
+              },
+            ),
           ),
-        ),
-      );
+        );
       _cargar();
     } catch (error) {
       if (!mounted) return;
@@ -478,6 +485,9 @@ class _CitasScreenState extends State<CitasScreen> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isDesktop = constraints.maxWidth >= 1000;
+        final anchoContenido = isDesktop && constraints.maxWidth > 1200
+            ? 1200.0
+            : constraints.maxWidth;
         return RefreshIndicator(
           onRefresh: _cargar,
           child: SingleChildScrollView(
@@ -491,13 +501,23 @@ class _CitasScreenState extends State<CitasScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minWidth: isDesktop ? 0 : constraints.maxWidth - 32,
+                    Scrollbar(
+                      controller: _tablaScrollController,
+                      thumbVisibility: true,
+                      thickness: 8,
+                      radius: const Radius.circular(8),
+                      notificationPredicate: (notification) =>
+                          notification.metrics.axis == Axis.horizontal,
+                      child: SingleChildScrollView(
+                        controller: _tablaScrollController,
+                        scrollDirection: Axis.horizontal,
+                        primary: false,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minWidth: anchoContenido - 32,
+                          ),
+                          child: _buildTable(),
                         ),
-                        child: _buildTable(),
                       ),
                     ),
                     const SizedBox(height: 12),

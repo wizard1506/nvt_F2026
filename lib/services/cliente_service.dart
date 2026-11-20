@@ -95,6 +95,39 @@ class PaginaCitas {
   final int total;
 }
 
+class LegalResumen {
+  const LegalResumen({
+    required this.id,
+    required this.contrato,
+    required this.cliente,
+    required this.telefono1,
+    required this.telefono2,
+    required this.notaria,
+    required this.estadoLlamada,
+    required this.informacion,
+    required this.registradoPor,
+    required this.creadoEn,
+  });
+
+  final int id;
+  final String contrato;
+  final String cliente;
+  final String telefono1;
+  final String telefono2;
+  final String notaria;
+  final String estadoLlamada;
+  final String informacion;
+  final String registradoPor;
+  final String creadoEn;
+}
+
+class PaginaLegal {
+  const PaginaLegal({required this.items, required this.total});
+
+  final List<LegalResumen> items;
+  final int total;
+}
+
 class ProspectoResumen {
   const ProspectoResumen({
     required this.id,
@@ -196,6 +229,29 @@ class ClienteService {
         .select('id')
         .single();
     return response['id'] as int;
+  }
+
+  Future<void> actualizarUrbanizacion(int id, String nombre) async {
+    await _ensureInitialized();
+    await _client
+        .from('urbanizacion')
+        .update({'urbanizacion': nombre.trim()})
+        .eq('id', id);
+  }
+
+  Future<void> eliminarUrbanizacion(int id) async {
+    await _ensureInitialized();
+    await _client.from('urbanizacion').delete().eq('id', id);
+  }
+
+  Future<bool> urbanizacionEnUso(int id) async {
+    await _ensureInitialized();
+    final response = await _client
+        .from('clientes')
+        .select('id')
+        .eq('urbanizacion', id)
+        .limit(1);
+    return (response as List).isNotEmpty;
   }
 
   Future<void> insertarCliente(Map<String, dynamic> payload) async {
@@ -536,6 +592,162 @@ class ClienteService {
       estado: '${row['estado'] ?? ''}',
       usuarioId: usuarioId,
       asignadoA: asignadoA,
+    );
+  }
+
+  Future<PaginaLegal> fetchLegales({
+    required int pagina,
+    required int porPagina,
+    String busqueda = '',
+  }) async {
+    await _ensureInitialized();
+    final termino = busqueda.trim();
+    var query = _client
+        .from('legal')
+        .select(
+          'id, contrato, cliente, telefono1, telefono2, notaria, estado_llamada, '
+          'informacion, created_at, usuario(id, nombres, apellidos)',
+        );
+
+    if (termino.isNotEmpty) {
+      query = query.or(
+        'contrato.ilike.%$termino%,cliente.ilike.%$termino%,'
+        'telefono1.ilike.%$termino%,telefono2.ilike.%$termino%,'
+        'notaria.ilike.%$termino%,estado_llamada.ilike.%$termino%',
+      );
+    }
+
+    final respuesta = await query
+        .order('created_at', ascending: false)
+        .range(pagina * porPagina, pagina * porPagina + porPagina - 1)
+        .count(CountOption.exact);
+
+    final filas = respuesta.data as List;
+    return PaginaLegal(
+      items: filas
+          .map((row) => _mapLegal(row as Map<String, dynamic>))
+          .toList(),
+      total: respuesta.count,
+    );
+  }
+
+  Future<Map<String, dynamic>?> fetchLegalPorId(int id) async {
+    await _ensureInitialized();
+    return await _client
+        .from('legal')
+        .select(
+          'id, contrato, cliente, telefono1, telefono2, notaria, estado_llamada, '
+          'informacion, created_at, usuario(id, nombres, apellidos)',
+        )
+        .eq('id', id)
+        .maybeSingle();
+  }
+
+  Future<void> insertarLegal(Map<String, dynamic> payload) async {
+    await _ensureInitialized();
+    await _client.from('legal').insert(payload);
+  }
+
+  Future<void> actualizarLegal(int id, Map<String, dynamic> payload) async {
+    await _ensureInitialized();
+    await _client.from('legal').update(payload).eq('id', id);
+  }
+
+  Future<void> actualizarEstadoLlamadaLegal(int id, String estado) async {
+    await _ensureInitialized();
+    await _client.from('legal').update({'estado_llamada': estado}).eq('id', id);
+  }
+
+  Future<void> eliminarLegal(int id) async {
+    await _ensureInitialized();
+    await _client.from('legal').delete().eq('id', id);
+  }
+
+  Future<Map<String, int>> contarLegalesPorDia(
+    DateTime desde,
+    DateTime hasta,
+  ) async {
+    await _ensureInitialized();
+    final inicio = DateTime(desde.year, desde.month, desde.day);
+    final fin = DateTime(hasta.year, hasta.month, hasta.day + 1);
+    const pageSize = 1000;
+    var offset = 0;
+    final conteo = <String, int>{};
+
+    while (true) {
+      final filas = await _client
+          .from('legal')
+          .select('created_at')
+          .gte('created_at', inicio.toUtc().toIso8601String())
+          .lt('created_at', fin.toUtc().toIso8601String())
+          .range(offset, offset + pageSize - 1);
+      for (final fila in filas) {
+        final iso = fila['created_at'] as String?;
+        final fechaLocal = iso == null
+            ? null
+            : DateTime.tryParse(iso)?.toLocal();
+        if (fechaLocal == null) continue;
+        final clave = _isoFecha(fechaLocal);
+        conteo[clave] = (conteo[clave] ?? 0) + 1;
+      }
+      if (filas.length < pageSize) break;
+      offset += pageSize;
+    }
+
+    return conteo;
+  }
+
+  Future<List<LegalResumen>> fetchLegalesDelDia(DateTime fecha) async {
+    await _ensureInitialized();
+    final inicio = DateTime(fecha.year, fecha.month, fecha.day);
+    final fin = DateTime(fecha.year, fecha.month, fecha.day + 1);
+    final clave = _isoFecha(fecha);
+    final respuesta = await _client
+        .from('legal')
+        .select(
+          'id, contrato, cliente, telefono1, telefono2, notaria, estado_llamada, '
+          'informacion, created_at, usuario(id, nombres, apellidos)',
+        )
+        .gte('created_at', inicio.toUtc().toIso8601String())
+        .lt('created_at', fin.toUtc().toIso8601String())
+        .order('created_at');
+
+    return (respuesta as List)
+        .map((fila) => fila as Map<String, dynamic>)
+        .where((fila) {
+          final iso = fila['created_at'] as String?;
+          final fechaLocal = iso == null
+              ? null
+              : DateTime.tryParse(iso)?.toLocal();
+          return fechaLocal != null && _isoFecha(fechaLocal) == clave;
+        })
+        .map((fila) => _mapLegal(fila))
+        .toList();
+  }
+
+  LegalResumen _mapLegal(Map<String, dynamic> row) {
+    final usuario = row['usuario'];
+    final registradoPor = <String>[];
+    if (usuario is Map<String, dynamic>) {
+      registradoPor.addAll([
+        '${usuario['nombres'] ?? ''}',
+        '${usuario['apellidos'] ?? ''}',
+      ]);
+    }
+    return LegalResumen(
+      id: row['id'] as int,
+      contrato: '${row['contrato'] ?? ''}',
+      cliente: '${row['cliente'] ?? ''}',
+      telefono1: '${row['telefono1'] ?? ''}',
+      telefono2: '${row['telefono2'] ?? ''}',
+      notaria: '${row['notaria'] ?? ''}',
+      estadoLlamada: '${row['estado_llamada'] ?? ''}',
+      informacion: '${row['informacion'] ?? ''}',
+      registradoPor: registradoPor
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .join(' '),
+      creadoEn: dmaDesdeIso(row['created_at'] as String?),
     );
   }
 

@@ -111,6 +111,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
   }
 
   Future<void> _abrirDia(DateTime dia) async {
+    final messenger = ScaffoldMessenger.of(context);
     setState(() => _diaSeleccionado = dia);
     await showModalBottomSheet<void>(
       context: context,
@@ -119,7 +120,7 @@ class _AgendaScreenState extends State<AgendaScreen> {
       backgroundColor: AppColors.white,
       builder: (_) => SizedBox(
         height: MediaQuery.of(context).size.height * 0.6,
-        child: _CitasDelDiaSheet(fecha: dia),
+        child: _CitasDelDiaSheet(fecha: dia, messenger: messenger),
       ),
     );
   }
@@ -362,9 +363,10 @@ class _AgendaScreenState extends State<AgendaScreen> {
 }
 
 class _CitasDelDiaSheet extends StatefulWidget {
-  const _CitasDelDiaSheet({required this.fecha});
+  const _CitasDelDiaSheet({required this.fecha, required this.messenger});
 
   final DateTime fecha;
+  final ScaffoldMessengerState messenger;
 
   @override
   State<_CitasDelDiaSheet> createState() => _CitasDelDiaSheetState();
@@ -379,6 +381,27 @@ class _CitasDelDiaSheetState extends State<_CitasDelDiaSheet> {
   void initState() {
     super.initState();
     _cargar();
+  }
+
+  void _mostrarMensaje(
+    String texto, {
+    Color? backgroundColor,
+    VoidCallback? onDeshacer,
+  }) {
+    if (!widget.messenger.mounted) return;
+    widget.messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(texto),
+          backgroundColor: backgroundColor,
+          duration: const Duration(seconds: 3),
+          persist: false,
+          action: onDeshacer == null
+              ? null
+              : SnackBarAction(label: 'Deshacer', onPressed: onDeshacer),
+        ),
+      );
   }
 
   Future<void> _cargar() async {
@@ -519,53 +542,42 @@ class _CitasDelDiaSheetState extends State<_CitasDelDiaSheet> {
       await ClienteService.instance.actualizarEstadoCita(cita.id, nuevoEstado);
       if (!mounted) return;
       Navigator.of(context, rootNavigator: true).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Estado actualizado a $nuevoEstado'),
-          action: SnackBarAction(
-            label: 'Deshacer',
-            onPressed: () async {
-              if (!mounted) return;
-              showDialog(
-                context: context,
-                barrierDismissible: false,
-                builder: (_) => const Center(
-                  child: CircularProgressIndicator(
-                    color: AppColors.primaryBlue,
-                  ),
-                ),
-              );
-              try {
-                await ClienteService.instance.actualizarEstadoCita(
-                  cita.id,
-                  estadoActual.isEmpty ? 'PENDIENTE' : estadoActual,
-                );
-                if (!mounted) return;
-                Navigator.of(context, rootNavigator: true).pop();
-                _cargar();
-              } catch (error) {
-                if (!mounted) return;
-                Navigator.of(context, rootNavigator: true).pop();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text('No se pudo deshacer el cambio: $error'),
-                    backgroundColor: Colors.red.shade700,
-                  ),
-                );
-              }
-            },
-          ),
-        ),
+      _mostrarMensaje(
+        'Estado actualizado a $nuevoEstado',
+        onDeshacer: () async {
+          if (!mounted) return;
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => const Center(
+              child: CircularProgressIndicator(color: AppColors.primaryBlue),
+            ),
+          );
+          try {
+            await ClienteService.instance.actualizarEstadoCita(
+              cita.id,
+              estadoActual.isEmpty ? 'PENDIENTE' : estadoActual,
+            );
+            if (!mounted) return;
+            Navigator.of(context, rootNavigator: true).pop();
+            _cargar();
+          } catch (error) {
+            if (!mounted) return;
+            Navigator.of(context, rootNavigator: true).pop();
+            _mostrarMensaje(
+              'No se pudo deshacer el cambio: $error',
+              backgroundColor: Colors.red.shade700,
+            );
+          }
+        },
       );
       _cargar();
     } catch (error) {
       if (!mounted) return;
       Navigator.of(context, rootNavigator: true).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Error al cambiar el estado: $error'),
-          backgroundColor: Colors.red.shade700,
-        ),
+      _mostrarMensaje(
+        'Error al cambiar el estado: $error',
+        backgroundColor: Colors.red.shade700,
       );
     }
   }

@@ -30,27 +30,27 @@ class _FormularioAddScreenState extends State<FormularioAddScreen> {
     (index) => '${(index + 1) * 12}',
   );
 
-  static const _proyectos = <String>[
-    '100',
-    '101',
-    '200',
-    '201',
-    '204',
-    '205',
-    '206',
-    '207',
-    '208',
-    '209',
-    '210',
-    '212',
-    '213',
-    '214',
-    '215',
-    '216',
-    '217',
-    '219',
-    '220',
-  ];
+  static const _proyectos = <String, String>{
+    '100': 'LA ENCONADA II',
+    '101': 'LA PASCANA DE COTOCA',
+    '200': 'LA PASCANA DE COTOCA II',
+    '201': 'LA TIERRA PROMETIDA',
+    '204': 'AME TAUNA',
+    '205': 'AME TAUNA I',
+    '206': 'LA PASCANA DE COTOCA III',
+    '207': 'LA PASCANA DE COTOCA IV',
+    '208': 'LA PASCANA DE COTOCA V',
+    '209': 'LA PASCANA DE COTOCA VI',
+    '210': 'LA PASCANA DE COTOCA VII',
+    '212': 'LA PASCANA DE COTOCA I',
+    '213': 'LA SOLUCION I',
+    '214': 'LA SOLUCION II',
+    '215': 'LA SOLUCION III',
+    '216': 'LA SOLUCION',
+    '217': 'LA SOLUCION IV',
+    '219': 'LA SOLUCION III (BS)',
+    '220': 'LA SOLUCION II (BS)',
+  };
 
   static const _fieldKeys = <String>[
     // Tipo de participación
@@ -160,6 +160,7 @@ class _FormularioAddScreenState extends State<FormularioAddScreen> {
     _c('prefijo').text = 'NINGUNO';
     _c('tipo_documento').text = 'Carnet de Identidad';
     _c('extension').text = '--';
+    _c('pais').text = 'BOLIVIA';
     _c('estado_civil').text = 'Soltero(a)';
     _c('sexo').text = 'Masculino';
     _c('nivel_estudio').text = 'Ninguno';
@@ -670,6 +671,9 @@ class _FormularioAddScreenState extends State<FormularioAddScreen> {
                           'nacionalidad',
                           'Nacionalidad',
                           Icons.public,
+                          null,
+                          null,
+                          'BOLIVIANA',
                         ),
                         _buildDateField(
                           key: 'fecha_nacimiento',
@@ -1055,7 +1059,7 @@ class _FormularioAddScreenState extends State<FormularioAddScreen> {
     return DropdownMenu<String>(
       controller: _c('proyecto'),
       requestFocusOnTap: true,
-      enableFilter: true,
+      enableFilter: false,
       expandedInsets: EdgeInsets.zero,
       menuHeight: 280,
       keyboardType: TextInputType.number,
@@ -1071,13 +1075,34 @@ class _FormularioAddScreenState extends State<FormularioAddScreen> {
       errorText: _proyectoError,
       dropdownMenuEntries: [
         for (final opcion in _opcionesProyecto)
-          DropdownMenuEntry<String>(value: opcion, label: opcion),
+          DropdownMenuEntry<String>(
+            value: opcion,
+            label: opcion,
+            labelWidget: _proyectoEntry(opcion),
+          ),
       ],
       onSelected: (_) {
         if (_proyectoError != null) {
           setState(() => _proyectoError = null);
         }
       },
+    );
+  }
+
+  Widget _proyectoEntry(String codigo) {
+    final nombre = _proyectos[codigo] ?? '';
+    return Row(
+      children: [
+        Text(codigo, style: const TextStyle(fontWeight: FontWeight.w600)),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text(
+            nombre,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor),
+          ),
+        ),
+      ],
     );
   }
 
@@ -1138,10 +1163,11 @@ class _FormularioAddScreenState extends State<FormularioAddScreen> {
 
   List<String> get _opcionesProyecto {
     final actual = _c('proyecto').text.trim();
-    if (actual.isEmpty || _proyectos.contains(actual)) {
-      return _proyectos;
+    final codigos = _proyectos.keys.toList();
+    if (actual.isEmpty || _proyectos.containsKey(actual)) {
+      return codigos;
     }
-    final opciones = [..._proyectos, actual];
+    final opciones = [...codigos, actual];
     opciones.sort(
       (a, b) => (int.tryParse(a) ?? 0).compareTo(int.tryParse(b) ?? 0),
     );
@@ -1347,11 +1373,12 @@ class _FormularioAddScreenState extends State<FormularioAddScreen> {
     IconData icon, [
     TextInputType? keyboardType,
     String? Function(String?)? validator,
+    String? hintText,
   ]) {
     return TextFormField(
       controller: _c(key),
       keyboardType: keyboardType,
-      decoration: _fieldDecoration(label, icon),
+      decoration: _fieldDecoration(label, icon, hintText: hintText),
       validator: validator,
       inputFormatters: (key == 'correo' || key == 'ubicacion')
           ? null
@@ -1516,9 +1543,14 @@ class _FormularioAddScreenState extends State<FormularioAddScreen> {
     );
   }
 
-  InputDecoration _fieldDecoration(String label, IconData icon) {
+  InputDecoration _fieldDecoration(
+    String label,
+    IconData icon, {
+    String? hintText,
+  }) {
     return InputDecoration(
       labelText: label,
+      hintText: hintText,
       prefixIcon: Icon(icon, color: AppColors.primaryBlue),
     );
   }

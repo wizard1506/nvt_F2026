@@ -15,6 +15,36 @@ class Grupo {
       Grupo(id: json['id'] as int, nombre: (json['nombre'] as String?) ?? '');
 }
 
+class Rol {
+  const Rol({required this.id, required this.nombre});
+
+  final int id;
+  final String nombre;
+}
+
+class UsuarioAdmin {
+  const UsuarioAdmin({
+    required this.id,
+    required this.nombres,
+    required this.apellidos,
+    required this.usuario,
+    required this.codigoAsesor,
+    required this.rol,
+  });
+
+  final int id;
+  final String nombres;
+  final String apellidos;
+  final String usuario;
+  final int? codigoAsesor;
+  final int? rol;
+
+  String get nombreCompleto => <String>[
+    nombres,
+    apellidos,
+  ].map((valor) => valor.trim()).where((valor) => valor.isNotEmpty).join(' ');
+}
+
 String _hashPassword(String password) =>
     BCrypt.hashpw(password, BCrypt.gensalt());
 
@@ -55,6 +85,77 @@ class AuthService {
     return (response as List)
         .map((row) => Grupo.fromJson(row as Map<String, dynamic>))
         .toList();
+  }
+
+  Future<List<Rol>> fetchRoles() async {
+    await _ensureInitialized();
+    final response = await _client
+        .from('roles')
+        .select('id, nombre')
+        .order('id');
+    return (response as List).map((row) {
+      final json = row as Map<String, dynamic>;
+      return Rol(
+        id: json['id'] as int,
+        nombre: (json['nombre'] as String?)?.trim().isNotEmpty == true
+            ? (json['nombre'] as String).trim()
+            : 'ROL ${json['id']}',
+      );
+    }).toList();
+  }
+
+  Future<List<UsuarioAdmin>> fetchUsuariosParaRoles() async {
+    await _ensureInitialized();
+    final response = await _client
+        .from('usuario')
+        .select('id, nombres, apellidos, usuario, codigo_asesor, rol')
+        .order('nombres');
+    return (response as List).map((row) {
+      final json = row as Map<String, dynamic>;
+      return UsuarioAdmin(
+        id: json['id'] as int,
+        nombres: (json['nombres'] as String?) ?? '',
+        apellidos: (json['apellidos'] as String?) ?? '',
+        usuario: (json['usuario'] as String?) ?? '',
+        codigoAsesor: json['codigo_asesor'] as int?,
+        rol: json['rol'] as int?,
+      );
+    }).toList();
+  }
+
+  Future<void> actualizarRolUsuario(int id, int rol) async {
+    await _ensureInitialized();
+    await _client.from('usuario').update({'rol': rol}).eq('id', id);
+  }
+
+  Future<int> insertarGrupo(String nombre) async {
+    await _ensureInitialized();
+    final response = await _client
+        .from('grupos')
+        .insert({'nombre': nombre.trim()})
+        .select('id')
+        .single();
+    return response['id'] as int;
+  }
+
+  Future<void> actualizarGrupo(int id, String nombre) async {
+    await _ensureInitialized();
+    await _client.from('grupos').update({'nombre': nombre.trim()}).eq('id', id);
+  }
+
+  Future<void> eliminarGrupo(int id) async {
+    await _ensureInitialized();
+    await _client.from('grupos').delete().eq('id', id);
+  }
+
+  Future<bool> grupoEnUso(int id) async {
+    await _ensureInitialized();
+    final response = await _client
+        .from('usuario')
+        .select('id')
+        .eq('grupo', id)
+        .limit(1);
+    return (response as List).isNotEmpty;
   }
 
   Future<bool> usuarioExiste(String usuario) async {
