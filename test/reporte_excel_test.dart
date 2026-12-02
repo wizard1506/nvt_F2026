@@ -61,6 +61,38 @@ void main() {
     expect(hoja, contains('MCUEVAS'));
   });
 
+  test('El Excel legal incluye datos y usuario registrador', () {
+    final bytes = ReporteExcelService.legales([
+      ReporteLegal(
+        id: 21,
+        createdAt: DateTime(2026, 10, 7, 11, 45),
+        contrato: 'CT-0021',
+        cliente: 'ANA TORRES',
+        telefono1: '77712345',
+        telefono2: '88823456',
+        estadoLlamada: 'ACTIVO',
+        notaria: 'NOTARIA 38',
+        informacion: 'Documentación pendiente',
+        nombreCompletoRegistrador: 'LUIS RAMIREZ',
+        usuarioRegistrador: 'LRAMIREZ',
+      ),
+    ]);
+
+    final hoja = _hoja(bytes);
+    expect(hoja, contains('Estado llamada'));
+    expect(hoja, contains('Notaría'));
+    expect(hoja, contains('07/10/2026 11:45'));
+    expect(hoja, contains('CT-0021'));
+    expect(hoja, contains('ANA TORRES'));
+    expect(hoja, contains('77712345'));
+    expect(hoja, contains('88823456'));
+    expect(hoja, contains('ACTIVO'));
+    expect(hoja, contains('NOTARIA 38'));
+    expect(hoja, contains('Documentación pendiente'));
+    expect(hoja, contains('LUIS RAMIREZ'));
+    expect(hoja, contains('LRAMIREZ'));
+  });
+
   test('El libro contiene las partes necesarias de un xlsx', () {
     final bytes = ReporteExcelService.prospectos(const []);
     final archivo = ZipDecoder().decodeBytes(bytes);

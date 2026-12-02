@@ -118,7 +118,7 @@ class _CitasScreenState extends State<CitasScreen> {
 
   bool get _puedeCambiarEstado {
     final rol = Sesion.instance.rol;
-    return rol == 1 || rol == 5;
+    return rol == 1 || rol == 5 || rol == 6;
   }
 
   Future<void> _eliminarCita(CitaResumen cita) async {
@@ -968,7 +968,7 @@ class _EditarCitaSheetState extends State<_EditarCitaSheet> {
 
   bool get _puedeCambiarEstado {
     final rol = Sesion.instance.rol;
-    return rol == 1 || rol == 5;
+    return rol == 1 || rol == 5 || rol == 6;
   }
 
   static String _estadoInicial(String estado) {
@@ -1047,7 +1047,7 @@ class _EditarCitaSheetState extends State<_EditarCitaSheet> {
           if (!_puedeCambiarEstado) ...[
             const SizedBox(height: 6),
             Text(
-              'Solo los roles 1 y 5 pueden cambiar el estado.',
+              'Solo los roles 1, 5 y 6 pueden cambiar el estado.',
               style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
             ),
           ],

@@ -31,6 +31,35 @@ void main() {
     );
   });
 
+  test('generateForm1Pdf builds a valid one-page PDF', () async {
+    final service = FormGeneratorService();
+    final data = await service.loadSampleData();
+    data
+      ..['nombres'] = 'CLIENTE DE PRUEBA'
+      ..['reserva'] = '123'
+      ..['contrato'] = '456'
+      ..['codigo_cliente'] = '789';
+
+    final bytes = await service.generateForm1Pdf(data);
+    expect(bytes, isNotNull);
+    expect(bytes.length, greaterThan(10_000));
+
+    final header = String.fromCharCodes(bytes.take(8));
+    expect(
+      header.startsWith('%PDF-1.'),
+      isTrue,
+      reason: 'Debe ser un PDF v\u00e1lido',
+    );
+
+    final pageCountMatches = RegExp(r'/Type\s*/Page[^s]')
+        .allMatches(String.fromCharCodes(bytes));
+    expect(
+      pageCountMatches.length,
+      1,
+      reason: 'Debe contener solo la p\u00e1gina del Formulario 1',
+    );
+  });
+
   test('generatePdf builds 4 pages with generar_reserva=SI', () async {
     final service = FormGeneratorService();
     final data = await service.loadSampleData();

@@ -514,19 +514,25 @@ class _CitasDelDiaSheetState extends State<_CitasDelDiaSheet> {
           ),
           trailing: EstadoBadge(
             estado: cita.estado,
-            onTap: _puedeCambiarEstado ? () => _cambiarEstado(cita) : null,
+            onTap: _puedeCambiarEstado(cita)
+                ? () => _cambiarEstado(cita)
+                : null,
           ),
         );
       },
     );
   }
 
-  bool get _puedeCambiarEstado {
+  bool _puedeCambiarEstado(CitaResumen cita) {
     final rol = Sesion.instance.rol;
-    return rol == 1 || rol == 5;
+    if (rol == 1 || rol == 5) return true;
+    return rol == 6 &&
+        cita.usuarioId != null &&
+        cita.usuarioId == Sesion.instance.id;
   }
 
   Future<void> _cambiarEstado(CitaResumen cita) async {
+    if (!_puedeCambiarEstado(cita)) return;
     final estadoActual = cita.estado.trim().toUpperCase();
     final nuevoEstado = siguienteEstadoCita(estadoActual);
 

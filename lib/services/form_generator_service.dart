@@ -106,6 +106,47 @@ class FormGeneratorService {
     return GeneratedForm(bytes: bytes, path: file.path);
   }
 
+  Future<GeneratedForm> generateForm1AndSave(Map<String, String> data) async {
+    final bytes = await generateForm1Pdf(data);
+    final dir = await getApplicationDocumentsDirectory();
+    final folder = Directory('${dir.path}${Platform.pathSeparator}Novitierra');
+    if (!await folder.exists()) {
+      await folder.create(recursive: true);
+    }
+    final now = DateTime.now();
+    final stamp =
+        '${now.year}${now.month.toString().padLeft(2, '0')}'
+        '${now.day.toString().padLeft(2, '0')}_'
+        '${now.hour.toString().padLeft(2, '0')}'
+        '${now.minute.toString().padLeft(2, '0')}'
+        '${now.second.toString().padLeft(2, '0')}';
+    final file = File(
+      '${folder.path}${Platform.pathSeparator}'
+      'novitierra_formulario1_$stamp.pdf',
+    );
+    await file.writeAsBytes(bytes);
+    return GeneratedForm(bytes: bytes, path: file.path);
+  }
+
+  Future<Uint8List> generateForm1Pdf(Map<String, String> data) async {
+    final font = await _loadFont(_fontRegularAsset);
+    final check = await _loadImage(_checkAsset);
+    final form1 = await _downscalePng(_form1Asset);
+    final fields = <_Overlay>[
+      ..._form1Fields(data, check),
+      ..._form1ExtraFields(data),
+    ];
+    final doc = pw.Document();
+    doc.addPage(
+      pw.Page(
+        pageFormat: PdfPageFormat(_pageWidthPt, _pageHeightPt),
+        margin: pw.EdgeInsets.zero,
+        build: (context) => _buildPage(form1, fields, font),
+      ),
+    );
+    return doc.save();
+  }
+
   Future<Uint8List> generatePdf(
     Map<String, String> data, {
     Uint8List? mapaImagen,
@@ -394,6 +435,14 @@ class FormGeneratorService {
         center: true,
         native: true,
       ),
+    ];
+  }
+
+  List<_Overlay> _form1ExtraFields(Map<String, String> d) {
+    return <_Overlay>[
+      _text(400.6, 499.6, d['codigo_cliente'] ?? '', native: true),
+      _text(1400.6, 497.6, d['contrato'] ?? '', native: true),
+      _text(1400.6, 405.6, d['reserva'] ?? '', native: true),
     ];
   }
 

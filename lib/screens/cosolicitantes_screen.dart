@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../services/cliente_service.dart';
+import '../services/sesion.dart';
 import '../theme/app_colors.dart';
 import '../utils/fechas.dart';
 import 'cosolicitante_add_screen.dart';
@@ -27,6 +28,20 @@ class _CosolicitantesScreenState extends State<CosolicitantesScreen> {
   @override
   void initState() {
     super.initState();
+    final rol = Sesion.instance.rol;
+    if (rol != 1 && rol != 2 && rol != 3 && rol != 4) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('No tienes permiso para acceder a esta sección'),
+            backgroundColor: Colors.orange,
+          ),
+        );
+        Navigator.of(context).pop();
+      });
+      return;
+    }
     _cargar();
   }
 

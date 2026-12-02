@@ -76,6 +76,43 @@ class ReporteExcelService {
     );
   }
 
+  static Uint8List legales(List<ReporteLegal> filas) {
+    return _crearLibro(
+      nombreHoja: 'Legal',
+      encabezados: const [
+        'ID',
+        'Fecha registro',
+        'Contrato',
+        'Cliente',
+        'Teléfono 1',
+        'Teléfono 2',
+        'Estado llamada',
+        'Notaría',
+        'Información',
+        'Nombre completo del usuario',
+        'Usuario',
+      ],
+      filas: [
+        for (final fila in filas)
+          [
+            fila.id,
+            _fechaHora(fila.createdAt),
+            fila.contrato,
+            fila.cliente,
+            fila.telefono1,
+            fila.telefono2,
+            fila.estadoLlamada,
+            fila.notaria,
+            fila.informacion,
+            fila.nombreCompletoRegistrador,
+            fila.usuarioRegistrador,
+          ],
+      ],
+      anchos: const [8, 20, 18, 34, 15, 15, 18, 24, 50, 36, 18],
+      columnaInformacion: 8,
+    );
+  }
+
   static Uint8List _crearLibro({
     required String nombreHoja,
     required List<String> encabezados,

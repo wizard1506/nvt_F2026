@@ -52,6 +52,34 @@ class ReporteCita {
   final String usuarioRegistrador;
 }
 
+class ReporteLegal {
+  const ReporteLegal({
+    required this.id,
+    required this.createdAt,
+    required this.contrato,
+    required this.cliente,
+    required this.telefono1,
+    required this.telefono2,
+    required this.estadoLlamada,
+    required this.notaria,
+    required this.informacion,
+    required this.nombreCompletoRegistrador,
+    required this.usuarioRegistrador,
+  });
+
+  final int id;
+  final DateTime? createdAt;
+  final String contrato;
+  final String cliente;
+  final String telefono1;
+  final String telefono2;
+  final String estadoLlamada;
+  final String notaria;
+  final String informacion;
+  final String nombreCompletoRegistrador;
+  final String usuarioRegistrador;
+}
+
 class ReporteService {
   ReporteService._();
 
@@ -133,6 +161,41 @@ class ReporteService {
     return resultados;
   }
 
+  Future<List<ReporteLegal>> fetchLegales(
+    DateTime fechaInicial,
+    DateTime fechaFinal,
+  ) async {
+    await _ensureInitialized();
+    final rango = _rangoUtc(fechaInicial, fechaFinal);
+    final resultados = <ReporteLegal>[];
+    var offset = 0;
+
+    while (true) {
+      final respuesta = await _client
+          .from('legal')
+          .select(
+            'id, created_at, contrato, cliente, telefono1, telefono2, '
+            'estado_llamada, notaria, informacion, '
+            'registrador:usuario(nombres, apellidos, usuario)',
+          )
+          .gte('created_at', rango.desde)
+          .lt('created_at', rango.hasta)
+          .order('created_at', ascending: true)
+          .order('id', ascending: true)
+          .range(offset, offset + _tamanoPagina - 1);
+
+      final filas = respuesta as List;
+      resultados.addAll(
+        filas.map((fila) => _mapLegal(fila as Map<String, dynamic>)),
+      );
+
+      if (filas.length < _tamanoPagina) break;
+      offset += _tamanoPagina;
+    }
+
+    return resultados;
+  }
+
   ({String desde, String hasta}) _rangoUtc(
     DateTime fechaInicial,
     DateTime fechaFinal,
@@ -180,6 +243,23 @@ class ReporteService {
       horaCita: _texto(fila['hora_cita']),
       informacion: _texto(fila['informacion']),
       estado: _texto(fila['estado']),
+      nombreCompletoRegistrador: registrador.nombreCompleto,
+      usuarioRegistrador: registrador.usuario,
+    );
+  }
+
+  ReporteLegal _mapLegal(Map<String, dynamic> fila) {
+    final registrador = _registrador(fila['registrador']);
+    return ReporteLegal(
+      id: fila['id'] as int,
+      createdAt: _fechaHoraLocal(fila['created_at']),
+      contrato: _texto(fila['contrato']),
+      cliente: _texto(fila['cliente']),
+      telefono1: _texto(fila['telefono1']),
+      telefono2: _texto(fila['telefono2']),
+      estadoLlamada: _texto(fila['estado_llamada']),
+      notaria: _texto(fila['notaria']),
+      informacion: _texto(fila['informacion']),
       nombreCompletoRegistrador: registrador.nombreCompleto,
       usuarioRegistrador: registrador.usuario,
     );

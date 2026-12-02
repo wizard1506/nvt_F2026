@@ -8,33 +8,39 @@ import '../services/reporte_service.dart';
 import '../services/sesion.dart';
 import '../theme/app_colors.dart';
 
-enum TipoReporte { prospectos, citas }
+enum TipoReporte { prospectos, citas, legal }
 
 extension TipoReporteInfo on TipoReporte {
   String get titulo => switch (this) {
     TipoReporte.prospectos => 'Reporte Prospectos',
     TipoReporte.citas => 'Reporte Citas Clientes',
+    TipoReporte.legal => 'Reporte Citas Legal',
   };
 
   String get descripcion => switch (this) {
     TipoReporte.prospectos =>
       'Prospectos registrados en el rango de fechas seleccionado',
     TipoReporte.citas => 'Citas registradas en el rango de fechas seleccionado',
+    TipoReporte.legal =>
+      'Registros legales registrados en el rango de fechas seleccionado',
   };
 
   IconData get icono => switch (this) {
     TipoReporte.prospectos => Icons.people_outline,
     TipoReporte.citas => Icons.event_note_outlined,
+    TipoReporte.legal => Icons.gavel_outlined,
   };
 
   IconData get iconoExcel => switch (this) {
     TipoReporte.prospectos => Icons.table_view_outlined,
     TipoReporte.citas => Icons.table_chart_outlined,
+    TipoReporte.legal => Icons.table_view_outlined,
   };
 
   String get nombreArchivo => switch (this) {
     TipoReporte.prospectos => 'prospectos',
     TipoReporte.citas => 'citas',
+    TipoReporte.legal => 'legal',
   };
 }
 
@@ -181,10 +187,14 @@ class _ReporteFechasScreenState extends State<ReporteFechasScreen> {
       final filas = await ReporteService.instance.fetchProspectos(inicio, fin);
       if (filas.isEmpty) throw const _SinDatosException();
       bytes = ReporteExcelService.prospectos(filas);
-    } else {
+    } else if (widget.tipo == TipoReporte.citas) {
       final filas = await ReporteService.instance.fetchCitas(inicio, fin);
       if (filas.isEmpty) throw const _SinDatosException();
       bytes = ReporteExcelService.citas(filas);
+    } else {
+      final filas = await ReporteService.instance.fetchLegales(inicio, fin);
+      if (filas.isEmpty) throw const _SinDatosException();
+      bytes = ReporteExcelService.legales(filas);
     }
 
     final reporte = _ReporteGenerado(
