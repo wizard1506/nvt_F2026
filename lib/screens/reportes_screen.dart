@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/sesion.dart';
 import '../theme/app_colors.dart';
+import 'ranking_prospectos_screen.dart';
 import 'reporte_fechas_screen.dart';
 
 class ReportesScreen extends StatefulWidget {
@@ -72,29 +73,69 @@ class _ReportesScreenState extends State<ReportesScreen> {
                     const SizedBox(height: 32),
                     _buildReporteCard(
                       context,
-                      tipo: TipoReporte.prospectos,
                       titulo: 'Reporte Prospectos',
                       subtitulo: 'Prospectos registrados por rango de fechas',
                       icono: Icons.people_outline,
                       color: AppColors.mediumGreen,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const ReporteFechasScreen(
+                              tipo: TipoReporte.prospectos,
+                            ),
+                          ),
+                        );
+                      },
                     ),
                     const SizedBox(height: 16),
                     _buildReporteCard(
                       context,
-                      tipo: TipoReporte.citas,
                       titulo: 'Reporte Citas Clientes',
                       subtitulo: 'Citas registradas por rango de fechas',
                       icono: Icons.event_note_outlined,
                       color: AppColors.darkGreen,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const ReporteFechasScreen(
+                              tipo: TipoReporte.citas,
+                            ),
+                          ),
+                        );
+                      },
                     ),
                     const SizedBox(height: 16),
                     _buildReporteCard(
                       context,
-                      tipo: TipoReporte.legal,
                       titulo: 'Reporte Citas Legal',
                       subtitulo: 'Registros legales por rango de fechas',
                       icono: Icons.gavel_outlined,
                       color: AppColors.logoBlue,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) => const ReporteFechasScreen(
+                              tipo: TipoReporte.legal,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    _buildReporteCard(
+                      context,
+                      titulo: 'Ranking Prospectos',
+                      subtitulo: 'Conteo mensual de prospectos por asesor',
+                      icono: Icons.leaderboard_outlined,
+                      color: AppColors.primaryBlue,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                const RankingProspectosScreen(),
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -108,24 +149,18 @@ class _ReportesScreenState extends State<ReportesScreen> {
 
   Widget _buildReporteCard(
     BuildContext context, {
-    required TipoReporte tipo,
     required String titulo,
     required String subtitulo,
     required IconData icono,
     required Color color,
+    required VoidCallback onTap,
   }) {
     return Card(
       elevation: 3,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (context) => ReporteFechasScreen(tipo: tipo),
-            ),
-          );
-        },
+        onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(20),
           child: Row(

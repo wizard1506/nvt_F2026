@@ -68,7 +68,7 @@ void main() {
     Sesion.instance.clear();
   });
 
-  testWidgets('Reportes muestra los tres tipos de reporte', (
+  testWidgets('Reportes muestra los cuatro tipos de reporte', (
     WidgetTester tester,
   ) async {
     Sesion.instance.clear();
@@ -79,6 +79,7 @@ void main() {
     expect(find.text('Reporte Prospectos'), findsOneWidget);
     expect(find.text('Reporte Citas Clientes'), findsOneWidget);
     expect(find.text('Reporte Citas Legal'), findsOneWidget);
+    expect(find.text('Ranking Prospectos'), findsOneWidget);
 
     Sesion.instance.clear();
   });
